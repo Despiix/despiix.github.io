@@ -114,21 +114,22 @@ export async function initHead(canvas) {
     const set = (kind, m) => { gl.uniform1f(u.uKind, kind); gl.uniformMatrix4fv(u.uM, false, m); };
     const breathe = .004 + .004 * Math.sin(t * .9);
     for (const q of plates) {
+      q.kick = damp(q.kick || 0, 0, .9, dt); q.near = damp(q.near || 0, q === st.near ? 1 : 0, 9, dt); const sp = q.kick * q.kick * 14;
       const e = op * (.40 + .20 * q.h) + breathe * (.6 + q.h), [cx, cy, cz] = q.c;
       const w = op * .5 + sc * 0, wob = Math.sin(t * 1.1 + q.h * 9) * .03 * op;
-      const local = M.chain(M.t(cx + q.dir[0] * e, cy + q.dir[1] * e + wob, cz + q.dir[2] * e), M.ry(w * (q.h - .5)), M.rx(w * (q.h2 - .5)), M.t(-cx, -cy, -cz));
+      const local = M.chain(M.t(cx + q.dir[0] * e, cy + q.dir[1] * e + wob, cz + q.dir[2] * e), M.ry(w * (q.h - .5) + sp * op), M.rx(w * (q.h2 - .5)), M.t(-cx, -cy, -cz));
       let m = M.mul(root, local);
       if (sc > .001) {                              // blend each plate toward its own slow orbit
         const s = smooth(q.h * .35, .65 + q.h * .35, sc), par = ((L.y / innerHeight) * (.10 + .14 * q.h2));
         const fy = ((q.far[1] + par + Math.sin(t * .2 + q.h * 20) * .05 + 1.3) % 2.6 + 2.6) % 2.6 - 1.3, dz = q.far[2], g = 1 - dz / 9;
-        q.kick = damp(q.kick || 0, 0, .9, dt); const sp = q.kick * q.kick * 14;
         const f = M.chain(M.t(q.far[0] * W * g * (roomy ? 1 : side(q)), fy * half * g, dz), M.ry(t * (.10 + .1 * q.h) + q.h * 6), M.rx(t * (.07 + .1 * q.h2) + q.h2 * 6), M.s(st.s * .8), M.t(-cx, -cy, -cz));
-        const from = M.apply(m, cx, cy, cz), to = M.apply(f, cx, cy, cz);
-        const r = M.chain(root, M.ry(s * (t * (.10 + .1 * q.h) + q.h * 6) % 6.283 + sp), M.rx(s * (t * (.07 + .1 * q.h2) + q.h2 * 6) % 6.283), M.s(mix(1, .8, s)), M.t(-cx, -cy, -cz));
+        const from = M.apply(m, cx, cy, cz), to = M.apply(f, cx, cy, cz); to[0] -= Math.sign(q.far[0]) * .16 * q.near; // leans in when pointed at
+        const r = M.chain(root, M.ry(s * (t * (.10 + .1 * q.h) + q.h * 6) % 6.283 + sp), M.rx(s * (t * (.07 + .1 * q.h2) + q.h2 * 6) % 6.283), M.s(mix(1, .8, s) * (1 + .16 * q.near)), M.t(-cx, -cy, -cz));
         const now = M.apply(r, cx, cy, cz);
         for (let i = 0; i < 3; i++) r[12 + i] += mix(from[i], to[i], s) - now[i];
-        const [ax, ay, az] = M.apply(m = r, cx, cy, cz), u = innerHeight / 2 / Math.tan(FOV / 2) / (9 - az); q.at = [innerWidth / 2 + ax * u, innerHeight / 2 - ay * u, st.s * .34 * u];
+        m = r;
       }
+      { const [ax, ay, az] = M.apply(m, cx, cy, cz), u = innerHeight / 2 / Math.tan(FOV / 2) / (9 - az); q.at = [innerWidth / 2 + ax * u, innerHeight / 2 - ay * u, sc > .5 ? st.s * .52 * u + 16 : st.s * .34 * u]; }
       set(0, m); q.draw();
     }
     const ca = 1 - smooth(.0, .5, sc);               // everything that is not a plate shrinks away while scrolling
@@ -161,8 +162,14 @@ export async function initHead(canvas) {
   return {
     hover(v) { st.hover = v; },
     burst() { st.burst = 1; },
-    // tap a loose plate and it tumbles
-    kick(x, y) { if (st.scatter < .8) return false; const q = plates.find(q => q.at && Math.hypot(x - q.at[0], y - q.at[1]) < q.at[2]); if (q) q.kick = 1; return !!q; },
+    // The loose plate at this screen point, if any: one drifting at the page's edge,
+    // or one of those hanging in the air while the head is popped open.
+    piece(x, y) {
+      if (st.scatter < .5 && !(st.burst > 0 && st.open > .4)) return null; let best = null, d = 1;
+      for (const q of plates) { if (!q.at) continue; const k = Math.hypot(x - q.at[0], y - q.at[1]) / q.at[2]; if (k < d) { d = k; best = q; } } return best;
+    },
+    near(q) { st.near = q; },
+    kick(q) { q.kick = 1; },
     spin() { st.spin = -6.283; },
     gold(v) { st.goldT = v ? 1 : 0; if (reduced.matches) still(); },
     hit(x, y) {                                     // is this screen point on the face?

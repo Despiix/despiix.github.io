@@ -97,7 +97,7 @@ void main(){ vec3 N = normalize(vN); bool cell = vK > .5 && vK < 1.5 && abs(vO.x
 
 /* ---------- shapes for the morphing world ---------- */
 const N_SHAPE = software ? 2600 : 7000;
-function fromText(text, font = '700 200px "Space Grotesk","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif') {
+function fromText(text, font = '700 200px "Hanken Grotesk","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif') {
   const c = document.createElement('canvas'); c.width = 720; c.height = 300; const g = c.getContext('2d', { willReadFrequently: true });
   g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 360, 155, 690);
   const d = g.getImageData(0, 0, 720, 300).data, px = []; for (let y = 0; y < 300; y += 2) for (let x = 0; x < 720; x += 2) if (d[(y * 720 + x) * 4 + 3] > 120) px.push([x, y]);
@@ -127,7 +127,7 @@ export async function initWorld(canvas, kinds) {
     if (k === 'sun') { prog.sun ??= program(gl, QUAD, SUN); return; }
     prog.pts ??= program(gl, PV, PF); const c = { morph: 1, at: 0, hold: 3.2 }, breath = () => new Promise(r => setTimeout(r, 24));
     let src; if (k === 'scan') src = new Int16Array(await (await fetch(new URL('../models/scan.bin', import.meta.url))).arrayBuffer());  // the little pilot, x-rayed
-    if (SHAPES[k]) await document.fonts?.load('700 40px "Space Grotesk"').catch(() => {});
+    if (SHAPES[k]) await document.fonts?.load('700 40px "Hanken Grotesk"').catch(() => {});
     if (SHAPES[k]) { c.shapes = []; for (const make of SHAPES[k]()) { c.shapes.push(make()); await breath(); } }   // one at a time, so scrolling never waits
     c.vao = gl.createVertexArray(); gl.bindVertexArray(c.vao);
     if (k === 'beam') { c.n = software ? 5000 : 18000; buf(0, rnd(c.n * 4), 4); c.id = 1; }

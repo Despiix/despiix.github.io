@@ -39,7 +39,7 @@ html.lite nav{ backdrop-filter: none; }
 .next-world a:hover .nw-title, .next-world a:focus-visible .nw-title{ background-size: 100% 3px; }
 
 @media (max-width: 860px){
-  html header.proj-hero, html header.hero{ align-items: flex-end; padding: 46svh 0 84px; }
+  html header.proj-hero, html header.hero{ align-items: flex-end; padding: 53svh 0 84px; }
   header.proj-hero .proj-eyebrow, header.proj-hero .proj-title, header.proj-hero .proj-sub, header.proj-hero .cta-row{ max-width: none; }
   html:not(.no-gl) header.hero .hero-grid{ grid-template-columns: minmax(0, 1fr); }
   html header.proj-hero .proj-title, html header.hero h1.title{ font-size: clamp(2.3rem, 11vw, 3.4rem); }

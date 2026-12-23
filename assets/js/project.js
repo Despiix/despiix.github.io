@@ -3,6 +3,7 @@
 import { clamp, smooth, damp, reduced } from './gl.js';
 import { initWorld } from './worlds.js';
 import { portal } from './portal.js';
+import { hanzi } from './type.js';
 const root = document.documentElement, kind = root.dataset.world, deep = location.pathname.includes('/hidden-rhythm') ? '../' : '';
 const TOUR = [['sun', 'solar-flare-prediction.html', 'Solar Flare Prediction', '太阳耀斑预测'], ['beam', 'mantid.html', 'Mantid', 'Mantid'], ['scan', 'mantid-imaging.html', 'Mantid Imaging', 'Mantid Imaging'], ['sound', 'dfan-acoustic-testing.html', 'DFAN Acoustic Testing', 'DFAN 声学测试'], ['glyph', 'personal.html', 'Outside of Work', '工作之外']];
 const next = TOUR[(TOUR.findIndex(t => t[0] === kind) + 1) % TOUR.length];
@@ -10,7 +11,7 @@ const next = TOUR[(TOUR.findIndex(t => t[0] === kind) + 1) % TOUR.length];
 const door = document.createElement('div'); door.className = 'next-world'; door.innerHTML = `<div class="wrap"><a href="${deep}${next[1]}"><span class="nw-label"></span><span class="nw-title"></span></a></div>`;
 document.querySelector('footer').before(door);
 const label = () => { const zh = root.lang.startsWith('zh'); door.querySelector('.nw-label').textContent = zh ? '下一个项目' : 'Next project'; door.querySelector('.nw-title').textContent = next[zh ? 3 : 2]; }; label();
-new MutationObserver(label).observe(root, { attributeFilter: ['lang'] });
+new MutationObserver(label).observe(root, { attributeFilter: ['lang'] }); hanzi();
 
 const host = Object.assign(document.createElement('div'), { id: 'void' }), canvas = document.createElement('canvas'); host.append(canvas); document.body.prepend(host);
 let arrived = null; try { arrived = JSON.parse(sessionStorage.getItem('portal')); sessionStorage.removeItem('portal'); } catch {} if (arrived?.kind !== kind) arrived = null;

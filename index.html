@@ -30,8 +30,9 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400..700&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/type.css">
 </head>
 <body>
 
@@ -74,7 +75,7 @@
 <header class="hero">
   <div class="wrap">
     <p class="hero-eyebrow" data-i18n="hero-eyebrow">Humanoid robotics · Tsinghua University, Beijing</p>
-    <h1 class="name" id="heroName" data-i18n="hero-name">Despina<br>Ioannide</h1>
+    <h1 class="name" id="heroName" data-i18n="hero-name">Despina<br><i>Ioannide</i></h1>
     <div class="hero-row">
       <button class="hero-photo" id="heroPhoto" type="button" aria-label="Photo of Despina Ioannide in front of the radio telescopes">
         <img src="pfp.jpg" alt="" width="132" height="132">
@@ -117,13 +118,7 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="around-bot"><div class="stage">
-      <canvas id="humanoid" role="img" aria-label="A Booster T2 humanoid robot balancing on one leg, watching your pointer"></canvas>
-      <button class="tap" id="botTap" type="button" aria-label="Give the robot a push"></button>
-      <div class="speech" id="botSpeech" role="status"></div>
-    </div></div>
-      <div class="around-r">
+
         <div class="entry">
           <div class="badge"><img src="logos/UKRI.png" alt="UKRI"></div>
           <div>
@@ -139,16 +134,27 @@
             </div>
           </div>
         </div>
-
+      </div>
+      <div class="around-bot"><div class="stage">
+      <canvas id="humanoid" role="img" aria-label="A Booster T2 humanoid robot balancing on one leg, watching your pointer"></canvas>
+      <button class="tap" id="botTap" type="button" aria-label="Push the robot, or drag it sideways to spin it. Arrow keys spin it too."></button>
+      <div class="speech" id="botSpeech" role="status"></div>
+    </div></div>
+      <div class="around-r">
         <h3 class="col-title" data-i18n="edu-col-title">Education</h3>
 
         <div class="entry">
           <div class="badge"><img src="logos/Tsinghua.webp" alt="Tsinghua University"></div>
           <div>
-            <div class="entry-role" data-i18n="thu-role">Tsinghua University</div>
+            <div class="entry-role" data-i18n="thu-role">Tsinghua University <span style="white-space:nowrap">(Robotics Focused)</span></div>
             <div class="entry-org" data-i18n="thu-org">Master of Science, Advanced Computing</div>
             <div class="entry-date" data-i18n="thu-date">2026 – 2028</div>
-            <div class="entry-desc" data-i18n="thu-desc">Full scholarship</div>
+            <div class="entry-desc" data-i18n="thu-desc"><ul>
+              <li>Full scholarship</li>
+              <li><b>Main Supervisor:</b> Robot Control Laboratory, Prof. Mingguo Zhao, Dep. of Automation</li>
+              <li><b>Co-Supervisor:</b> AI Industry Research Lab, Prof. Ting Cao, Institute of AI</li>
+              <li><b>Official Supervisor:</b> AI Industry Research Lab, Prof. Ya-Qin Zhang, Chair Professor, Dep. of Computer Science</li>
+            </ul></div>
           </div>
         </div>
 
@@ -239,7 +245,7 @@
 
 <section id="projects">
   <div class="wrap">
-    <h2 class="bot-landing" data-i18n="proj-h2">Some of my projects</h2>
+    <h2 class="bot-landing" data-i18n="proj-h2">Some of my <i>projects</i></h2>
     <div class="proj-grid">
       <a class="proj-tile big" href="projects/solar-flare-prediction.html"><img src="projects/solar_flare.jpg?v=2" alt="" loading="lazy" decoding="async">
         <span class="p-tag" data-i18n="proj1-tag">Dissertation · ML</span><span class="p-title" data-i18n="proj1-title">Solar Flare Prediction</span></a>
@@ -360,7 +366,7 @@
 
 <footer>
   <div class="wrap">
-    <h2 class="footer-hello bot-landing" data-i18n="footer-hello">Say hello</h2>
+    <h2 class="footer-hello bot-landing" data-i18n="footer-hello">Say <i>hello</i></h2>
     <p class="footer-tagline" data-i18n="footer-tagline">MSc student · Humanoid robotics · Applied ML · Space</p>
     <div class="footer-grid">
       <div class="footer-list">
@@ -375,7 +381,7 @@
       </div>
     </div>
     <div class="units" id="units">
-      <button class="units-toggle" id="unitsToggle" type="button" aria-expanded="false" aria-controls="unitsPanel"><span class="units-dots" id="unitsDots" aria-hidden="true"></span><span id="unitsLabel">Hidden robots found: 0 of 7</span></button>
+      <button class="units-toggle" id="unitsToggle" type="button" aria-expanded="false" aria-controls="unitsPanel"><span class="units-dots" id="unitsDots" aria-hidden="true"></span><span id="unitsLabel">Easter eggs found: 0 of 7</span></button>
       <div class="units-panel" id="unitsPanel" hidden><ol id="unitsList"></ol><button class="gold-toggle" id="goldToggle" type="button" hidden>Gold plating</button></div>
     </div>
     <div class="footer-bottom">

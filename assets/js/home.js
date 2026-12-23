@@ -1,3 +1,4 @@
+import { hanzi } from './type.js';
 import { initHead } from './head.js';
 import { initHumanoid } from './humanoid.js';
 import { smooth, reduced, calm, reviving } from './gl.js';
@@ -8,15 +9,15 @@ let lang = 'en', head = null, bot = null;
 
 /* ---------- strings used from script ---------- */
 const T = {
-  en: { more: 'Show earlier roles', less: 'Show fewer roles', found: n => `Hidden robots found: ${n} of 7`, unit: n => `Hidden robot found. ${n} of 7.`, all: 'All seven found. Gold plating unlocked!', gold: 'Gold plating',
-    hints: ['Poke the little robot that follows you around', 'See who is driving the big robot', 'Catch a loose piece of the big robot', 'Push the humanoid until it has had enough', 'Ping the radio telescopes', 'Type “robot”, or tap my name five times', 'Someone is hiding at the bottom of this page'],
+  en: { more: 'Show earlier roles', less: 'Show fewer roles', found: n => `Easter eggs found: ${n} of 7`, unit: n => `Easter egg found! ${n} of 7.`, all: 'All seven found. Gold plating unlocked!', gold: 'Gold plating',
+    hints: ['Poke the little robot that follows you around', 'See who is driving the big robot', 'Scroll down and catch one of the robot pieces floating at the edges of the page', 'Push the humanoid until it has had enough', 'Ping the radio telescopes', 'Type “robot”, or tap my name five times', 'Someone is hiding at the bottom of this page'],
     poke: ['Beep.', 'Hello, human.', 'I live here.', 'Boop received.', 'Scroll on, I’ll follow.'],
-    nudge: ['Whoa!', 'Careful, I’m balancing.', 'I saw that.', 'Seriously?', 'OK, you win. I nearly fell!'], peek: 'You found me!',
+    nudge: ['Whoa!', 'Careful, I’m balancing.', 'I saw that.', 'Seriously?', 'OK, you win. I nearly fell!'], dizzy: 'Everything is spinning…', peek: 'You found me!',
     poster: { bsc: 'BSc Dissertation & ESA Internship', ip: 'Industrial Placement', smallsat: 'SmallSat Conference' } },
-  zh: { more: '显示更早的经历', less: '收起更早的经历', found: n => `已找到隐藏机器人：${n} / 7`, unit: n => `找到一个隐藏机器人！${n} / 7`, all: '七个全部找到，解锁镀金外壳！', gold: '镀金外壳',
-    hints: ['戳一戳一直跟着你的小机器人', '看看谁在驾驶大机器人', '抓住大机器人散落的一块碎片', '一直推人形机器人，直到它受不了', '向射电望远镜发个信号', '输入 “robot”，或连点我的名字五次', '有个小家伙躲在页面最底部'],
+  zh: { more: '显示更早的经历', less: '收起更早的经历', found: n => `已找到彩蛋：${n} / 7`, unit: n => `找到一个彩蛋！${n} / 7`, all: '七个全部找到，解锁镀金外壳！', gold: '镀金外壳',
+    hints: ['戳一戳一直跟着你的小机器人', '看看谁在驾驶大机器人', '往下滚动，抓住飘在页面边缘的一块机器人碎片', '一直推人形机器人，直到它受不了', '向射电望远镜发个信号', '输入 “robot”，或连点我的名字五次', '有个小家伙躲在页面最底部'],
     poke: ['哔。', '你好，人类。', '我住在这里。', '收到。', '继续往下看，我跟着你。'],
-    nudge: ['哇！', '小心，我在保持平衡。', '我看见了。', '认真的吗？', '好吧，你赢了，差点摔倒！'], peek: '被你发现了！',
+    nudge: ['哇！', '小心，我在保持平衡。', '我看见了。', '认真的吗？', '好吧，你赢了，差点摔倒！'], dizzy: '天旋地转……', peek: '被你发现了！',
     poster: { bsc: '本科毕业论文与ESA实习', ip: '行业实习', smallsat: 'SmallSat 会议' } },
 };
 const t = () => T[lang];
@@ -80,7 +81,7 @@ little.onclick = () => {
 };
 addEventListener('pointermove', e => document.querySelectorAll('.bot-eyes').forEach(g => { const r = g.getBoundingClientRect(); if (!r.width) return; const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, l = Math.hypot(dx, dy) || 1, k = Math.min(2.6, l / 40); g.style.transform = `translate(${dx / l * k}px,${dy / l * k}px)`; }), { passive: true });
 
-/* ---------- seven hidden robots ---------- */
+/* ---------- seven easter eggs ---------- */
 let found = new Set((store.get('units') || '').split('').filter(c => c >= '0' && c <= '6').map(Number));
 function drawUnits() {
   $('unitsLabel').textContent = t().found(found.size); $('goldToggle').textContent = t().gold; $('goldToggle').hidden = found.size < 7;
@@ -95,11 +96,15 @@ $('unitsToggle').onclick = e => { const p = $('unitsPanel'); p.hidden = !p.hidde
 
 // 1: the head
 const plain = e => !e.target.closest('a,button,canvas,.poster-modal,.units-panel');
-addEventListener('click', e => { if (head && plain(e) && head.hit(e.clientX, e.clientY) && !getSelection().toString()) { head.burst(); find(1); } });
-addEventListener('pointermove', e => { const on = !!(head && plain(e) && head.hit(e.clientX, e.clientY)); document.body.classList.toggle('on-head', on); head?.hover(on); }, { passive: true });
+const pieceAt = e => head && plain(e) ? head.piece(e.clientX, e.clientY) : null;
+addEventListener('click', e => { if (head && plain(e) && !pieceAt(e) && head.hit(e.clientX, e.clientY) && !getSelection().toString()) { head.burst(); find(1); } });
+addEventListener('pointermove', e => { const q = e.pointerType === 'touch' ? null : pieceAt(e), on = !!(head && plain(e) && head.hit(e.clientX, e.clientY)); document.body.classList.toggle('on-head', on || !!q); head?.hover(on); head?.near(q); }, { passive: true });
 // 2: a loose plate
 const say = (x, ms = 2200) => { const b = $('botSpeech'); if (!b) return toast(x); b.textContent = x; b.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => b.classList.remove('on'), ms); };
-addEventListener('click', e => { if (head && plain(e) && !getSelection().toString() && head.kick(e.clientX, e.clientY)) find(2); });
+// a mouse catches it on the way down, so grabbing or dragging works too; a finger has to tap, or every scroll would count
+const grab = e => { const q = pieceAt(e); if (q) { head.kick(q); find(2); } };
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { grab.done = pieceAt(e); grab(e); } });
+addEventListener('click', e => { if (e.pointerType !== 'mouse' || !grab.done) grab(e); });
 // 3: nudging, and the move buttons
 let nudges = 0, nt;
 $('botTap').addEventListener('click', e => { const r = $('botTap').getBoundingClientRect(); clearTimeout(nt); nt = setTimeout(() => nudges = 0, 5000); say(t().nudge[Math.min(nudges, 4)]); bot?.push(e.clientX && e.clientX > r.left + r.width / 2 ? -1 : 1); if (++nudges >= 5) { nudges = 0; find(3); } });
@@ -116,12 +121,12 @@ $('peeker').innerHTML = svg; $('peeker').onclick = e => { e.currentTarget.classL
 
 /* ---------- go ---------- */
 const saved = store.get('site-lang'); setTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-setLang(saved === 'zh' || (!saved && (navigator.language || '').toLowerCase().startsWith('zh')) ? 'zh' : 'en', false);
+hanzi(); setLang(saved === 'zh' || (!saved && (navigator.language || '').toLowerCase().startsWith('zh')) ? 'zh' : 'en', false);
 onScroll(); addEventListener('load', landings); document.fonts?.ready.then(landings); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(landings, 120); });
 const golden = store.get('gold') === '1' && found.size === 7; $('goldToggle').setAttribute('aria-pressed', golden);
 // the humanoid gets ready in a quiet moment, never in the middle of a scroll
 const plated = () => $('goldToggle').getAttribute('aria-pressed') === 'true';
-const startBot = () => reviving($('humanoid'), initHumanoid, b => { bot = b; b.gold(plated()); }).catch(() => document.querySelector('.around-bot').remove());
+const startBot = () => reviving($('humanoid'), initHumanoid, b => { bot = b; b.gold(plated()); $('humanoid').addEventListener('dizzy', () => say(t().dizzy, 2800)); }).catch(() => document.querySelector('.around-bot').remove());
 const ready = reviving($('headCanvas'), initHead, m => { head = m; m.gold($('goldToggle').getAttribute('aria-pressed') === 'true'); }).catch(() => $('headCanvas').remove());
 ready.then(() => window.requestIdleCallback ? requestIdleCallback(startBot, { timeout: 1200 }) : setTimeout(startBot, 300));
 
@@ -136,5 +141,5 @@ new IntersectionObserver(async (e, io) => {
 }, { rootMargin: '200px' }).observe($('projects'));
 gate.onstart = () => requestAnimationFrame(function fly(now) { if (!gate.busy) return; gate.step(now, world); world.tick(now); requestAnimationFrame(fly); });
 
-console.log('%c[•‿•]  Hello, fellow developer. There are seven hidden robots on this page. Try typing "robot".', 'color:#e8935f;font:16px monospace');
+console.log('%c[•‿•]  Hello, fellow developer. There are seven easter eggs on this page. Try typing "robot".', 'color:#e8935f;font:16px monospace');
 window.__site = { get head() { return head; }, get bot() { return bot; } };

@@ -51,10 +51,10 @@ window.zhDict = {
 
     'edu-col-title': '教育背景',
 
-    'thu-role': '清华大学',
+    'thu-role': '清华大学（机器人方向）',
     'thu-org': '理学硕士，Advanced Computing',
     'thu-date': '2026年9月 – 2028年6月',
-    'thu-desc': '全额奖学金',
+    'thu-desc': '<ul><li>全额奖学金</li><li><b>主导师：</b>机器人控制实验室，赵明国教授，自动化系</li><li><b>联合导师：</b>智能产业研究院，曹婷教授，人工智能研究院</li><li><b>正式导师：</b>智能产业研究院，张亚勤讲席教授，计算机科学与技术系</li></ul>',
 
     'ncl-role': '纽卡斯尔大学',
     'ncl-org': '计算机科学学士（含行业实习）',

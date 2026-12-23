@@ -18,7 +18,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400..700&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
   :root{
@@ -39,10 +39,6 @@
     --line: rgba(43,32,25,0.13);
     --line-strong: rgba(43,32,25,0.24);
     --hero-glow: rgba(184,85,53,0.6);
-
-    --display: 'Space Grotesk', 'Jost', sans-serif;
-    --body-serif: 'Inter', 'Jost', sans-serif;
-    --label: 'Jost', 'Inter', sans-serif;
     --max: 880px;
 
     --nav-bg: rgba(253,243,236,0.72);
@@ -340,6 +336,7 @@
 <link rel="stylesheet" href="../assets/css/project.css">
 <link rel="modulepreload" href="../assets/js/worlds.js"><link rel="modulepreload" href="../assets/js/gl.js"><link rel="modulepreload" href="../assets/js/portal.js">
 <script>try{var a=JSON.parse(sessionStorage.getItem('portal'));if(a&&a.kind==='beam'&&a.img)document.documentElement.style.setProperty('--arrive','url('+a.img+')')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/css/type.css">
 </head>
 <body>
 
@@ -399,7 +396,7 @@
 
 <section>
   <div class="wrap">
-    <h2 data-i18n="h2-contrib">One Contribution: CreateMonteCarloWorkspace</h2>
+    <h2 data-i18n="h2-contrib">One Contribution: CreateMonteCarlo<wbr>Workspace</h2>
     <p data-i18n="contrib-p1">Scientists and developers at ISIS write custom fitting functions to model their experimental data, but testing a fitting function properly means throwing realistic, noisy data at it, not just a clean textbook curve. I was asked to build a tool for exactly that: <strong>CreateMonteCarloWorkspace</strong>, a C++ algorithm that generates a statistically realistic synthetic workspace from any real input spectrum.</p>
     <p data-i18n="contrib-p2">The approach is Monte Carlo sampling. The algorithm treats the input spectrum as a probability density function, integrates it into a normalised cumulative distribution function, then repeatedly draws a uniform random number between 0 and 1 and maps it back through that CDF to pick a bin. Do that enough times and the output reproduces the shape of the original data, complete with the kind of statistical noise you'd actually see on an instrument, while guaranteeing correct event proportions across every bin and full reproducibility from a fixed random seed.</p>
 
@@ -518,7 +515,7 @@
     'stat3': '支持平台：Linux、Windows、macOS',
     'stat4': '开源',
 
-    'h2-contrib': '其中一项贡献：CreateMonteCarloWorkspace',
+    'h2-contrib': '其中一项贡献：CreateMonteCarlo<wbr>Workspace',
     'contrib-p1': 'ISIS 的科学家和开发者会编写自定义拟合函数来建模实验数据，但要真正测试一个拟合函数，需要用贴近真实情况、带有噪声的数据去检验它，而不只是一条干净的教科书曲线。我的任务正是构建这样一个工具：<strong>CreateMonteCarloWorkspace</strong>，一个能够根据任意真实输入光谱生成统计上逼真的模拟工作区的 C++ 算法。',
     'contrib-p2': '其核心方法是蒙特卡洛采样。算法将输入光谱视为一个概率密度函数，将其积分为归一化的累积分布函数（CDF），然后反复在0到1之间抽取均匀随机数，并通过该 CDF 映射回对应的区间。重复足够多次后，输出结果便能重现原始数据的形状，并带有仪器实际观测中会出现的统计噪声，同时保证每个区间的事件比例正确，并且在固定随机种子下完全可复现。',
     'fig-mc': '<strong>从光谱到 CDF，再到模拟噪声。</strong>左侧为核心归一化步骤，右侧为算法输出（橙色）在贴合真实输入数据（蓝色）形状的同时加入了真实的统计噪声。',

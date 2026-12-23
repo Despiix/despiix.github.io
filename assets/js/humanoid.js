@@ -1,6 +1,6 @@
 // The robot in the middle of the experience section: a Booster T2 standing on
 // one leg. Its head watches the pointer. Push it and it loses its balance,
-// flails, and catches itself again.
+// flails, and catches itself again. Grab it and it spins like a top.
 import { M, program, loadModel, modelUrl, context, pacer, clamp, damp, reduced, software, losses } from './gl.js';
 
 const VERT = `
@@ -73,8 +73,9 @@ function limb(p, dir, out, s) {
   return M.mul(new Float32Array([...x, 0, ...y, 0, ...z, 0, ...p, 1]), M.s(s, 1, 1));
 }
 // x: the robot's left, y: up, z: the way it faces. Directions are read off the photo.
-// e: how much it is flailing (0 to 1), f: where the arms are in their swing, lx and lz: lean of the whole body
-function strike(e = 0, f = 0, lx = 0, lz = 0) {
+// e: how much it is flailing (0 to 1), f: where the arms are in their swing, wx and wz: lean of the whole body, spin: turned how far
+function strike(e = 0, f = 0, wx = 0, wz = 0, spin = 0) {
+  const cs = cos(spin), sn = sin(spin), lx = wx * cs - wz * sn, lz = wx * sn + wz * cs;    // it leans the way the room says, whichever way it faces
   const out = [], tilt = -.10, bend = .42 * e, root = M.chain(M.t(-.100, .876 - .8 * (1 - cos(bend)) + .035 * cos(tilt) - .100 * sin(tilt), 0), M.rz(tilt + lx * .35 * e));
   const tor = M.chain(root, M.t(0, .100, 0), M.ry(.06), M.rz(-.15 + lx * .9), M.rx(-.05 - lz * .8 + .16 * e), M.s(1, .86, 1)); out.push(['pelvis', root], ['torso', tor]);
   const arm = (s, up, fore, hand, wide, hinge, back) => {
@@ -93,6 +94,7 @@ function strike(e = 0, f = 0, lx = 0, lz = 0) {
   // the whole body tips over the ankle it stands on, only the shoe stays put
   const tip = M.chain(M.t(...ankle), M.rx(lz), M.rz(-lx), M.t(-ankle[0], -ankle[1], -ankle[2]));
   out.forEach((p, i) => { if (i !== 10) p[1] = M.mul(tip, p[1]); }); out[10][1] = M.chain(M.t(...ankle), M.rx(lz * .3), M.rz(-lx * .3), M.ry(.42));
+  if (spin) { const Y = M.chain(M.t(ankle[0], 0, ankle[2]), M.ry(spin), M.t(-ankle[0], 0, -ankle[2])); for (const p of out) p[1] = M.mul(Y, p[1]); }
   return { out, neck: M.apply(out[1][1], 0, .462, 0), at: (i, y) => M.apply(out[i][1], 0, y, 0) };
 }
 // limbs as simple capsules, for the soft shade they cast on each other: part, from, to, radius
@@ -113,26 +115,42 @@ export async function initHumanoid(canvas) {
   // the key light's own view, for its shadows
   const u = norm([KEY[2], 0, -KEY[0]]), v = [KEY[1]*u[2]-KEY[2]*u[1], KEY[2]*u[0]-KEY[0]*u[2], KEY[0]*u[1]-KEY[1]*u[0]], C = [-.05, .85, .1], E = 1.12, D = 1.7;
   const LIGHTM = new Float32Array([u[0]/E, v[0]/E, -KEY[0]/D, 0, u[1]/E, v[1]/E, -KEY[1]/D, 0, u[2]/E, v[2]/E, -KEY[2]/D, 0, -dot(u, C)/E, -dot(v, C)/E, dot(KEY, C)/D, 1]);
-  const st = { yaw: .30, pitch: .04, toYaw: .30, toPitch: .04, gold: 0, goldT: 0, shut: 0, dirty: true, vis: false, x: 0, z: 0, vx: 0, vz: 0, e: 0, f: 0, rested: true, still: 0, shake: 0 };
+  const st = { yaw: .30, pitch: .04, toYaw: .30, toPitch: .04, gold: 0, goldT: 0, shut: 0, dirty: true, vis: false, x: 0, z: 0, vx: 0, vz: 0, e: 0, f: 0, rested: true, still: 0, shake: 0, spin: 0, vs: 0, whirl: 0, top: 0, held: false, home: false, aim: .30 };
   let pose = strike();
 
+  // Turning on the standing foot: free while held, then it coasts on friction and, left alone, comes back to face front.
+  let back = 0; const front = () => Math.round(st.spin / 6.2832) * 6.2832;
+  function turn(dt) {
+    if (!st.held) {
+      if (st.home) { const g = front() - st.spin; st.vs += (g * 9 - st.vs * 5.4) * dt; if (abs(g) < .002 && abs(st.vs) < .01) { st.spin = st.vs = 0; st.home = false; } }
+      else { const v = abs(st.vs); st.vs = Math.sign(st.vs) * max(0, v - (v * .75 + .5) * dt); }
+      st.spin += st.vs * dt;
+    }
+    const v = abs(st.vs); st.top = max(st.top, v); st.whirl = damp(st.whirl, st.home ? 0 : clamp((v - 2.5) / 9), 5, dt);
+    if (!st.held && st.top > 9 && v < 2.6) { st.top = 0; const a = Math.random() * 6.28; st.vx += 1.5 * cos(a); st.vz += 1.5 * sin(a); canvas.dispatchEvent(new CustomEvent('dizzy')); }   // too many turns
+    if (!st.held && !st.home && !v) { st.top = 0; if (st.spin && !back) back = setTimeout(() => { back = 0; if (!st.held && !st.vs) { st.home = true; st.rested = false; wake(); } }, 3500); }
+    return !st.held && !v && !st.home && st.whirl < .003;
+  }
   function balance(dt) {
+    const settled = turn(dt);
     // scrolling shakes the floor: a lean against it, plus a nervous little side-to-side
     if (st.shake) { const a = clamp(st.shake / innerHeight, -.5, .5), k = clamp(.55 - hypot(st.vx, st.vz), 0, .55) / .55; st.shake = 0; st.vx += (a * .9 + abs(a) * 1.5 * sin(st.f * 1.3)) * k; st.vz += (abs(a) * 1.1 * cos(st.f * .9) - a * .5) * k; }
     const w = 4.6, c = 2 * .20 * w;                                                     // a springy ankle: over, back past the middle, and settle
     for (let n = Math.ceil(dt / .008), h = dt / n; n--;) { st.vx += (-w * w * st.x - c * st.vx) * h; st.vz += (-w * w * st.z - c * st.vz) * h; st.x += st.vx * h; st.z += st.vz * h; }
     const far = hypot(st.x, st.z) / .44; if (far > 1) { st.x /= far; st.z /= far; st.vx *= .8; st.vz *= .8; }      // never quite falls, however hard it is pushed
-    const energy = min(1, hypot(st.x, st.z, st.vx / w, st.vz / w) / .26); st.e = damp(st.e, energy < .08 ? 0 : energy, energy > st.e ? 11 : 3.4, dt); st.f += dt * (4 + 7 * st.e);
-    if (st.e < .003 && energy < .012) { st.x = st.z = st.vx = st.vz = st.e = 0; st.rested = true; }
-    pose = strike(st.e, st.f, st.x, st.z);
+    const energy = min(1, hypot(st.x, st.z, st.vx / w, st.vz / w) / .26); st.e = damp(st.e, energy < .08 ? 0 : energy, energy > st.e ? 11 : 3.4, dt); st.f += dt * (4 + 7 * st.e) * (1 - .85 * st.whirl);
+    if (st.e < .003 && energy < .012) { st.x = st.z = st.vx = st.vz = st.e = 0; if (settled) { st.whirl = 0; st.rested = true; } }
+    pose = strike(max(st.e, st.whirl * .62), st.f, st.x, st.z, st.spin);
   }
   function frame(dt, sharp) {
     if (!st.rested) balance(dt);
-    st.yaw = damp(st.yaw, st.toYaw, 7, dt); st.pitch = damp(st.pitch, st.toPitch, 7, dt); st.gold = damp(st.gold, st.goldT, 3, dt); st.shut = max(0, st.shut - dt * 2.6);
+    const a = st.toYaw - st.spin, rel = a - Math.round(a / 6.2832) * 6.2832; st.aim = st.spin ? clamp(rel, -.75, 1.25) * (1 - st.whirl) : st.toYaw;      // the neck only turns so far
+    st.seen = st.toYaw;
+    st.yaw = damp(st.yaw, st.aim, 7, dt); st.pitch = damp(st.pitch, st.toPitch, 7, dt); st.gold = damp(st.gold, st.goldT, 3, dt); st.shut = max(0, st.shut - dt * 2.6);
     const asp = size.fit(sharp), wide = stage.clientWidth / (canvas.clientHeight || 1), pal = document.documentElement.getAttribute('data-theme') === 'dark' ? DUSK : DAY, fov = .36, el = .05, Y = .868;
     const dist = max(2.03, 1.25 / wide) / (2 * Math.tan(fov / 2)), VP = M.chain(M.persp(fov, asp, .5, 20), M.t(.095, 0, -dist), M.rx(el), M.ry(-TURN), M.t(0, -Y, 0));
     const cam = [sin(TURN) * cos(el) * dist, Y + sin(el) * dist, cos(TURN) * cos(el) * dist];
-    const parts = [...pose.out, ['head', M.chain(M.t(...pose.neck), M.rz(-.05 - st.x * .45), M.ry(st.yaw), M.rx(st.pitch + st.z * .4), M.s(.88, .88, .88))]];
+    const parts = [...pose.out, ['head', M.chain(M.t(...pose.neck), M.rz(-st.x * .45), M.rx(st.z * .4), M.ry(st.spin), M.rz(-.05), M.ry(st.yaw), M.rx(st.pitch), M.s(.88, .88, .88))]];
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
     if (hq) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depth.p); gl.uniformMatrix4fv(depth.u.uLight, false, LIGHTM); gl.uniform1f(depth.u.uScale, model.scale);
       for (const [n, m] of parts) { gl.uniformMatrix4fv(depth.u.uM, false, m); P[n].draw(); }
@@ -151,7 +169,7 @@ export async function initHumanoid(canvas) {
   }
   // nothing is drawn unless something changed; once it is still, one last frame at full sharpness
   let last = 0, on = false, dead = false, crisp = false;
-  const moving = () => !st.rested || abs(st.yaw - st.toYaw) + abs(st.pitch - st.toPitch) > .0008 || abs(st.gold - st.goldT) > .004 || st.shut > 0;
+  const moving = () => !st.rested || st.seen !== st.toYaw || abs(st.yaw - st.aim) + abs(st.pitch - st.toPitch) > .0008 || abs(st.gold - st.goldT) > .004 || st.shut > 0;
   function loop(now) {
     if (!st.vis || dead) { on = false; return; } requestAnimationFrame(loop);
     if (!st.dirty && !moving()) { last = now; if (!crisp && size.q < 1 && now - st.still > 300 && size.ready(now)) { crisp = true; frame(.001, true); size.done(now); } return; }
@@ -167,6 +185,19 @@ export async function initHumanoid(canvas) {
   const look = e => { if (!st.vis) return; const r = canvas.getBoundingClientRect(), h = r.height, dx = (e.clientX - r.left - r.width / 2 - stage.clientWidth * .10) / h, dy = (e.clientY - r.top - h * .24) / h;
     st.toYaw = clamp(TURN + Math.atan2(dx, .55), -.55, 1.45); st.toPitch = clamp(Math.atan2(dy, .9), -.42, .50); };
   addEventListener('pointermove', look, { passive: true }); addEventListener('pointerdown', look, { passive: true });
+  // grabbing: a short press is a push, a sideways drag is a spin
+  const tap = stage.querySelector('.tap'); let grab = null, dragged = false;
+  if (tap) {
+    const go = () => { clearTimeout(back); back = 0; st.home = false; st.rested = false; wake(); };
+    tap.addEventListener('pointerdown', e => { if (dead || e.button || grab) return; dragged = false; grab = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now(), v: 0 }; });
+    addEventListener('pointermove', e => { if (!grab || e.pointerId !== grab.id || dead) return; const now = performance.now();
+      if (!st.held) { if (abs(e.clientX - grab.x0) < 7) return; st.held = dragged = true; st.vs = 0; grab.x = e.clientX; grab.t = now; try { tap.setPointerCapture(e.pointerId); } catch {} go(); return; }
+      const k = 900 / (canvas.clientHeight || 900) / 125, d = (e.clientX - grab.x) * k, h = max(.004, (now - grab.t) / 1000); st.spin += d; grab.v += (d / h - grab.v) * min(1, h * 22); st.vs = clamp(grab.v, -20, 20); grab.x = e.clientX; grab.t = now; go(); }, { passive: true });
+    const drop = e => { if (!grab || e.pointerId !== grab.id) return; if (st.held) { st.held = false; if (performance.now() - grab.t > 90 || reduced.matches) st.vs = 0; go(); } grab = null; };
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, drop);
+    tap.addEventListener('click', e => { if (dragged) { dragged = false; e.stopImmediatePropagation(); } }, true);
+    tap.addEventListener('keydown', e => { const s = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!s || dead) return; e.preventDefault(); if (reduced.matches) st.spin += s * .4; else st.vs = clamp(st.vs + s * 3, -20, 20); go(); });
+  }
   frame(.001);                                       // compile everything now, not in the middle of a scroll
   return {
     // side: 1 pushes it to the right of the screen, -1 to the left
