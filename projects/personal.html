@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="on-space" data-world="glyph">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -388,6 +388,9 @@
   .footer-row a{ font-family: var(--label); font-size: 0.7rem; color: var(--ink-dim); transition: color 0.2s ease; }
   .footer-row a:hover{ color: var(--accent-deep); }
 </style>
+<link rel="stylesheet" href="../assets/css/project.css">
+<link rel="modulepreload" href="../assets/js/worlds.js"><link rel="modulepreload" href="../assets/js/gl.js"><link rel="modulepreload" href="../assets/js/portal.js">
+<script>try{var a=JSON.parse(sessionStorage.getItem('portal'));if(a&&a.kind==='glyph'&&a.img)document.documentElement.style.setProperty('--arrive','url('+a.img+')')}catch(e){}</script>
 </head>
 <body>
 
@@ -451,7 +454,7 @@
 
 <section>
   <div class="wrap">
-    <h2 data-i18n="h2-course">Math Lab</h2>
+    <h2 data-i18n="h2-course">The Hidden Rhythm of Partitions</h2>
     <a class="app-card" href="hidden-rhythm/index.html">
       <div class="app-icon alt">p(n)</div>
       <div class="app-meta">
@@ -522,7 +525,7 @@
     'eng3-h': '为记忆巩固而设计，而不只是复习',
     'eng3-p': '错题重练模式会有针对性地重新出现你真正做错的语法点，而不是对所有内容平均分配练习量，此外还配有连续打卡系统和一整套语法测试。',
 
-    'h2-course': '数学实验室',
+    'h2-course': '分拆数中的隐藏节奏',
     'hr-name': '分拆数中的隐藏节奏',
     'hr-kind': '交互式讲解 · 数论',
     'hr-p': '一个交互式页面，从欧拉递推讲到拉马努金同余式。所有数值都在浏览器中用精确大整数实时计算，并与独立的 C++ 实现交叉核对。',
@@ -626,5 +629,6 @@
   })();
 </script>
 
+<script type="module" src="../assets/js/project.js"></script>
 </body>
 </html>

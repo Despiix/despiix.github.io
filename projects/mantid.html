@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="on-space" data-world="beam">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -337,6 +337,9 @@
   .footer-row a{ font-family: var(--label); font-size: 0.7rem; color: var(--ink-dim); transition: color 0.2s ease; }
   .footer-row a:hover{ color: var(--accent-deep); }
 </style>
+<link rel="stylesheet" href="../assets/css/project.css">
+<link rel="modulepreload" href="../assets/js/worlds.js"><link rel="modulepreload" href="../assets/js/gl.js"><link rel="modulepreload" href="../assets/js/portal.js">
+<script>try{var a=JSON.parse(sessionStorage.getItem('portal'));if(a&&a.kind==='beam'&&a.img)document.documentElement.style.setProperty('--arrive','url('+a.img+')')}catch(e){}</script>
 </head>
 <body>
 
@@ -586,5 +589,6 @@
   }
 </script>
 
+<script type="module" src="../assets/js/project.js"></script>
 </body>
 </html>
