@@ -95,6 +95,7 @@ window.zhDict = {
     'award3-desc': '合著论文《亚10厘米碎片探测立方星任务的推进系统设计与灵敏度分析》，并完成相关仿真工作。',
 
     'posters-heading': '海报',
+    'poster4-label': '硕士机器学习课程项目',
     'poster1-label': '本科毕业论文与ESA实习',
     'poster2-label': '行业实习',
     'poster3-label': 'SmallSat 会议',

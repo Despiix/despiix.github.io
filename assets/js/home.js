@@ -13,12 +13,12 @@ const T = {
     hints: ['Poke the little robot that follows you around', 'See who is driving the big robot', 'Scroll down and catch one of the robot pieces floating at the edges of the page', 'Push the humanoid until it has had enough', 'Ping the radio telescopes', 'Type “robot”, or tap my name five times', 'Someone is hiding at the bottom of this page'],
     poke: ['Beep.', 'Hello, human.', 'I live here.', 'Boop received.', 'Scroll on, I’ll follow.'],
     nudge: ['Whoa!', 'Careful, I’m balancing.', 'I saw that.', 'Seriously?', 'OK, you win. I nearly fell!'], dizzy: 'Everything is spinning…', peek: 'You found me!',
-    poster: { bsc: 'BSc Dissertation & ESA Internship', ip: 'Industrial Placement', smallsat: 'SmallSat Conference' } },
+    poster: { filaments: 'One Sun, Many Answers · MSc Machine Learning Project', bsc: 'BSc Dissertation & ESA Internship', ip: 'Industrial Placement', smallsat: 'SmallSat Conference' } },
   zh: { more: '显示更早的经历', less: '收起更早的经历', found: n => `已找到彩蛋：${n} / 7`, unit: n => `找到一个彩蛋！${n} / 7`, all: '七个全部找到，解锁镀金外壳！', gold: '镀金外壳',
     hints: ['戳一戳一直跟着你的小机器人', '看看谁在驾驶大机器人', '往下滚动，抓住飘在页面边缘的一块机器人碎片', '一直推人形机器人，直到它受不了', '向射电望远镜发个信号', '输入 “robot”，或连点我的名字五次', '有个小家伙躲在页面最底部'],
     poke: ['哔。', '你好，人类。', '我住在这里。', '收到。', '继续往下看，我跟着你。'],
     nudge: ['哇！', '小心，我在保持平衡。', '我看见了。', '认真的吗？', '好吧，你赢了，差点摔倒！'], dizzy: '天旋地转……', peek: '被你发现了！',
-    poster: { bsc: '本科毕业论文与ESA实习', ip: '行业实习', smallsat: 'SmallSat 会议' } },
+    poster: { filaments: 'One Sun, Many Answers · 硕士机器学习课程项目', bsc: '本科毕业论文与ESA实习', ip: '行业实习', smallsat: 'SmallSat 会议' } },
 };
 const t = () => T[lang];
 
